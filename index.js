@@ -72,7 +72,7 @@ app.get("/tutor/tuitions", async (req, res) => {
     const email = req.query.email
     let filter = {};
     if (email) {
-      filter = {tutorEmail:email }
+      filter = { tutorEmail: email }
     }
     const result = await tuitions
       .find(filter)
@@ -149,7 +149,16 @@ app.post("/student/application", async (req, res) => {
 //http://localhost:5000/student/application  for get-application route
 app.get("/student/application", async (req, res) => {
   try {
-    const result = await application.find({}).toArray();
+    const email = req.query.email
+    let filter = {};
+    if (email) {
+      filter = { studentEmail: email }
+    }
+    const result = await tuitions
+      .find(filter)
+      .sort({ createdAt: -1 })
+      .toArray();
+    
     res.status(200).send({
       success: true,
       message: "Applications fetched successfully",
