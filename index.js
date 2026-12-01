@@ -2,6 +2,7 @@ import express from "express";
 import dotenv from 'dotenv';
 import cors from "cors";
 import { MongoClient } from 'mongodb';
+import { ObjectId } from "mongodb";
 dotenv.config();
 const app = express();
 const port = process.env.PORT;
@@ -67,6 +68,42 @@ app.get("/tutor/tuitions", async (req, res) => {
     });
   }
 });
+//http://localhost:5000/tutor/tuitions for get-tuition route
+app.get("/tutor/tuitions/:id", async (req, res) => {
+  try {
+    const id = req.params.id;
+
+    if (!ObjectId.isValid(id)) {
+      return res.status(400).send({
+        success: false,
+        message: "Invalid tuition ID",
+      });
+    }
+
+    const result = await tuitions.findOne({
+      _id: new ObjectId(id),
+    });
+
+    if (!result) {
+      return res.status(404).send({
+        success: false,
+        message: "Tuition not found",
+      });
+    }
+
+    res.status(200).send({
+      success: true,
+      data: result,
+    });
+  } catch (error) {
+    console.error("Error fetching tuition:", error);
+
+    res.status(500).send({
+      success: false,
+      message: "Failed to fetch tuition",
+    });
+  }
+});
 
 //http://localhost:5000/student/application  for post-application route
 app.post("/student/application", async (req, res) => {
@@ -110,3 +147,5 @@ app.get("/student/application", async (req, res) => {
 app.listen(port, () => {
     console.log(`server stated successfully at: ${port}`);
 })
+
+export default app
