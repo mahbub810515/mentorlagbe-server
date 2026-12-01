@@ -9,17 +9,27 @@ const port = process.env.PORT;
 
 //middleware
 app.use(express.json())
-app.use(cors())
+app.use(cors({
+  origin: [
+    "http://localhost:3000",
+    process.env.CLIENT_URL
+  ].filter(Boolean),
+  credentials: true,
+}));
+
+if (!process.env.MONGODB_URI) {
+  throw new Error("MONGODB_URI is missing from environment variables");
+}
 
 const client = new MongoClient(process.env.MONGODB_URI);
 export async function connectToMongoDB() {
-    try {
-        await client.connect();
-        console.log("You successfully connected to MongoDB!");
-        return client;
-    } catch (err) {
-        console.dir(err);
-    }
+  try {
+    await client.connect();
+    console.log("You successfully connected to MongoDB!");
+    return client;
+  } catch (err) {
+    console.dir(err);
+  }
 }
 const connectedClient = await connectToMongoDB();
 const database = connectedClient.db("mentorlagbe");
@@ -30,13 +40,13 @@ const application = database.collection("application");
 
 //http://localhost:5000/ home route
 app.get("/", (req, res) => {
-    res.send("wellcome to menterolagbe apps")
+  res.send("wellcome to menterolagbe apps")
 })
 //http://localhost:5000/users home route
 app.get("/users", async (req, res) => {
-    const cursor = users.find({});
-    const result = await cursor.toArray()
-    res.send(result)
+  const cursor = users.find({});
+  const result = await cursor.toArray()
+  res.send(result)
 })
 //http://localhost:5000/tutor/tuitions for post-tuition route
 app.post("/tutor/tuitions", async (req, res) => {
@@ -59,7 +69,16 @@ app.post("/tutor/tuitions", async (req, res) => {
 //http://localhost:5000/tutor/tuitions for get-tuition route
 app.get("/tutor/tuitions", async (req, res) => {
   try {
-    const result = await tuitions.find({}).toArray();
+    const email = req.query.email
+    let filter = {};
+    if (email) {
+      filter = {tutorEmail:email }
+    }
+    const result = await tuitions
+      .find(filter)
+      .sort({ createdAt: -1 })
+      .toArray();
+
     res.status(200).send(result);
   } catch (error) {
     console.error("Error fetching tuitions:", error);
@@ -105,6 +124,7 @@ app.get("/tutor/tuitions/:id", async (req, res) => {
   }
 });
 
+
 //http://localhost:5000/student/application  for post-application route
 app.post("/student/application", async (req, res) => {
   try {
@@ -145,7 +165,7 @@ app.get("/student/application", async (req, res) => {
 });
 
 app.listen(port, () => {
-    console.log(`server stated successfully at: ${port}`);
+  console.log(`server stated successfully at: ${port}`);
 })
 
 export default app
