@@ -12,11 +12,11 @@ app.use(express.json())
 app.use(cors({
   origin: [
     "http://localhost:3000",
-    process.env.CLIENT_URL
+    "https://mentorlagbe-client-dusky.vercel.app/",
   ].filter(Boolean),
   credentials: true,
 }));
-
+console.log("clients url:",process.env.CLIENT_URL)
 if (!process.env.MONGODB_URI) {
   throw new Error("MONGODB_URI is missing from environment variables");
 }
