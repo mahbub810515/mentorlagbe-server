@@ -92,15 +92,15 @@ app.get("/tutor/tuitions/:id", async (req, res) => {
   try {
     const id = req.params.id;
 
-    if (!ObjectId.isValid(id)) {
-      return res.status(400).send({
-        success: false,
-        message: "Invalid tuition ID",
-      });
+    // `_id` values in this collection can be either ObjectId or plain strings,
+    // so match both instead of coercing the id to an ObjectId.
+    const idFilters = [{ _id: id }];
+    if (ObjectId.isValid(id)) {
+      idFilters.push({ _id: new ObjectId(id) });
     }
 
     const result = await tuitions.findOne({
-      _id: new ObjectId(id),
+      $or: idFilters,
     });
 
     if (!result) {
